@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Display – je oude telefoon als bedieningspaneel voor je pc</title>
+<meta name="description" content="Gratis app voor Windows: maak van je oude Android-telefoon een bedieningsscherm naast je pc. Volume per app, Spotify, Discord, RGB-verlichting, kalender, bewaking en meer.">
+<meta property="og:title" content="PC Display">
+<meta property="og:description" content="Je oude Android-telefoon als bedieningspaneel voor je Windows-pc.">
+<meta property="og:image" content="img/rgb.webp">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root { --bg:#08080a; --panel:#111216; --line:#1f2027; --text:#f2f2f5; --sub:#8f929b; --acc:#3ddc84; --acc2:#7c4dff; --blue:#4da3ff; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 22px; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; text-decoration:none; }
+  .logo i { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--acc),var(--blue) 55%,var(--acc2)); display:block; }
+  nav .links a { color:var(--sub); text-decoration:none; margin-left:22px; font-size:15px; }
+  nav .links a:hover { color:var(--text); }
+
+  .hero { position:relative; padding:56px 0 30px; text-align:center; }
+  .glow { position:absolute; inset:-120px -30% auto; height:620px; z-index:-1; filter:blur(70px); opacity:.55;
+    background:radial-gradient(closest-side at 30% 45%, #7c4dff66, transparent), radial-gradient(closest-side at 70% 40%, #3ddc8455, transparent), radial-gradient(closest-side at 50% 70%, #4da3ff44, transparent); }
+  .pill { display:inline-flex; gap:8px; align-items:center; font-size:13.5px; color:var(--sub); border:1px solid var(--line); background:#ffffff08; padding:6px 14px; border-radius:999px; }
+  .pill b { color:var(--acc); }
+  h1 { font-size:clamp(36px,6vw,64px); line-height:1.05; letter-spacing:-.03em; margin:18px auto 16px; max-width:900px; }
+  h1 span { background:linear-gradient(90deg,var(--acc),var(--blue),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:#b9bcc4; font-size:clamp(17px,2vw,20px); max-width:680px; margin:0 auto 30px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; border-radius:14px; padding:15px 26px; font-size:17px; transition:transform .12s, box-shadow .2s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.main { background:var(--acc); color:#04150b; box-shadow:0 10px 40px -10px #3ddc84aa; }
+  .btn.alt { background:#ffffff0d; border:1px solid var(--line); color:var(--text); }
+  .btn svg { width:22px; height:22px; }
+  .meta { color:var(--sub); font-size:14px; margin-top:14px; }
+
+  .device { margin:46px auto 0; max-width:900px; padding:14px; border-radius:34px; background:linear-gradient(#1c1d22,#0d0e11); box-shadow:0 40px 120px -30px #000, inset 0 0 0 1px #2a2b31; }
+  .device .screen { border-radius:22px; overflow:hidden; aspect-ratio:20/9; background:#000; position:relative; }
+  .device img { width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; opacity:0; transition:opacity .6s; }
+  .device img.on { opacity:1; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .tabs button { font:inherit; font-size:14px; border:1px solid var(--line); background:#ffffff08; color:var(--sub); padding:7px 14px; border-radius:999px; cursor:pointer; }
+  .tabs button.on { color:var(--text); border-color:#3ddc8488; background:#3ddc8414; }
+
+  section { padding:80px 0 10px; }
+  h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-.02em; margin:0 0 10px; text-align:center; }
+  .sub { color:var(--sub); text-align:center; max-width:640px; margin:0 auto 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px 20px 18px; }
+  .card .e { font-size:26px; }
+  .card h3 { margin:8px 0 4px; font-size:18px; }
+  .card p { margin:0; color:#a9acb4; font-size:15px; }
+
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; counter-reset:s; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; position:relative; }
+  .step::before { counter-increment:s; content:counter(s); width:34px; height:34px; border-radius:50%; background:var(--acc); color:#04150b; font-weight:800; display:grid; place-items:center; margin-bottom:10px; }
+  .step h3 { margin:0 0 4px; font-size:18px; }
+  .step p { margin:0; color:#a9acb4; font-size:15px; }
+
+  .faq { max-width:760px; margin:0 auto; }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:650; }
+  details p { color:#a9acb4; margin:10px 0 2px; font-size:15.5px; }
+
+  .final { text-align:center; padding:90px 0 40px; }
+  footer { color:var(--sub); font-size:14px; text-align:center; padding:30px 0 50px; border-top:1px solid var(--line); margin-top:60px; }
+  @media (max-width:640px) { nav .links { display:none; } .device { padding:8px; border-radius:22px; } .device .screen { border-radius:14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#"><i></i>PC Display</a>
+    <div class="links"><a href="#functies">Functies</a><a href="#hoe">Hoe werkt het</a><a href="#faq">Vragen</a><a href="#download">Download</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="glow"></div>
+    <span class="pill"><b>Gratis</b> · Windows 10 &amp; 11 · Android-telefoon</span>
+    <h1>Je oude telefoon wordt het <span>bedieningspaneel</span> van je pc</h1>
+    <p class="lead">Leg een oude Android-telefoon naast je toetsenbord en bedien alles zonder te alt-tabben:
+      volume per app, Spotify, Discord, RGB-verlichting, prestaties en meer.</p>
+    <div class="cta" id="download">
+      <a class="btn main" href="https://github.com/JarneLeys/pc-display-app/releases/latest/download/PCDisplay-Windows.zip">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.3 1.2L21 21v-8.4h-9.7zM11.3 4.3V11.5H21V3z"/></svg>
+        Download voor Windows</a>
+      <a class="btn alt" href="#hoe">Hoe werkt het?</a>
+    </div>
+    <div class="meta">Versie <span id="ver">1.2</span> · ± 45 MB · De telefoon-app installeer je daarna met een QR-code</div>
+
+    <div class="device"><div class="screen" id="screen">
+      <img src="img/volume.webp" alt="Volumemixer per app" class="on">
+      <img src="img/rgb.webp" alt="RGB-verlichting">
+      <img src="img/muziek.webp" alt="Spotify bedienen">
+      <img src="img/kalender.webp" alt="Kalender met aftellers">
+      <img src="img/instellingen.webp" alt="Alles aanpasbaar">
+      <img src="img/weg.webp" alt="Weg-detectie">
+    </div></div>
+    <div class="tabs" id="tabs">
+      <button class="on">Volume</button><button>RGB</button><button>Muziek</button><button>Kalender</button><button>Aanpassen</button><button>Weg-detectie</button>
+    </div>
+  </header>
+
+  <section id="functies">
+    <h2>Alles op één klein scherm</h2>
+    <p class="sub">Veeg tussen schermen en zet uit wat je niet nodig hebt.</p>
+    <div class="grid">
+      <div class="card"><div class="e">🔊</div><h3>Volume per app</h3><p>Discord stiller, je game luider, zonder je spel te verlaten. Tik op een icoon om te dempen.</p></div>
+      <div class="card"><div class="e">🎵</div><h3>Spotify &amp; songteksten</h3><p>Wachtrij, zoeken en playlists, plus meelopende songteksten.</p></div>
+      <div class="card"><div class="e">💬</div><h3>Discord</h3><p>Mute, deafen en kanalen joinen met één tik.</p></div>
+      <div class="card"><div class="e">🌈</div><h3>RGB-verlichting</h3><p>Moederbord, fans, RAM, koeler en toetsenbord. Laat je lichten meepulseren op de bass en flitsen bij elk schot.</p></div>
+      <div class="card"><div class="e">📈</div><h3>Prestaties</h3><p>CPU, GPU, RAM, temperatuur, netwerk en een snelheidstest.</p></div>
+      <div class="card"><div class="e">✨</div><h3>AI-assistent</h3><p>Praat met Claude: vragen, apps openen, muziek bedienen. Optioneel, met je eigen abonnement.</p></div>
+      <div class="card"><div class="e">📅</div><h3>Kalender met aftellers</h3><p>Examens, verjaardagen, game-releases: live aftellen tot het zover is.</p></div>
+      <div class="card"><div class="e">🔒</div><h3>Weg-detectie &amp; alarm</h3><p>Gaat je gsm van de wifi, dan vergrendelt je pc. De camera let op beweging, met een sirene als je dat wil.</p></div>
+      <div class="card"><div class="e">🕹️</div><h3>En meer</h3><p>Pc besturen, sneltoetsen, Steam, schermtijd, een rustmodus met grote klok, en een idle-game.</p></div>
+    </div>
+  </section>
+
+  <section id="hoe">
+    <h2>In 3 stappen klaar</h2>
+    <p class="sub">Je hebt geen account of kabels nodig. Pc en telefoon moeten wel op dezelfde wifi zitten.</p>
+    <div class="steps">
+      <div class="step"><h3>Download &amp; start</h3><p>Pak de zip uit en dubbelklik <b>PCDisplay.exe</b>. Je browser opent een welkomstpagina.</p></div>
+      <div class="step"><h3>Scan de QR-code</h3><p>Scan de code op die pagina met je Android-telefoon. De app installeert en vindt je pc vanzelf.</p></div>
+      <div class="step"><h3>Leg hem naast je pc</h3><p>Klaar. Koppel daarna wat je wil: Spotify, Discord, RGB… Alles staat uitgelegd.</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Vragen</h2>
+    <div class="faq">
+      <details><summary>Windows zegt "Windows heeft uw pc beschermd". Is dat erg?</summary>
+        <p>Nee. Windows zegt dat bij elke app die (nog) niet digitaal ondertekend is. Klik op <b>Meer informatie</b> en dan <b>Toch uitvoeren</b>.</p></details>
+      <details><summary>Welke telefoon heb ik nodig?</summary>
+        <p>Een Android-telefoon met Android 7 of nieuwer. Een oude telefoon die in de lade ligt, is perfect. iPhone wordt (nog) niet ondersteund.</p></details>
+      <details><summary>Kost het iets?</summary>
+        <p>Nee, PC Display is gratis. Voor sommige extra's heb je je eigen account nodig: Spotify Premium voor de wachtrij, en een claude.ai-abonnement voor de AI-assistent.</p></details>
+      <details><summary>Gaan mijn gegevens naar het internet?</summary>
+        <p>Nee. Telefoon en pc praten rechtstreeks met elkaar via je eigen wifi. Je instellingen staan op je pc in <code>%APPDATA%\PC Display</code>.
+          Alleen de koppelingen die je zelf aanzet (Spotify, Discord, de AI-assistent) praten met hun eigen diensten.</p></details>
+      <details><summary>Mijn telefoon vindt de pc niet</summary>
+        <p>Zitten ze op dezelfde wifi (geen gastnetwerk)? Liet je PCDisplay toe in de Windows Firewall op <b>Privénetwerken</b>? In de app kan je het adres ook zelf invullen. Het staat in het zwarte venster op je pc.</p></details>
+      <details><summary>Hoe update ik?</summary>
+        <p>Download de nieuwe versie hier, sluit het zwarte venster en vervang PCDisplay.exe. Je instellingen blijven bewaard.</p></details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Geef je oude telefoon een tweede leven</h2>
+    <p class="sub">Gratis voor Windows 10 &amp; 11.</p>
+    <a class="btn main" href="https://github.com/JarneLeys/pc-display-app/releases/latest/download/PCDisplay-Windows.zip">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.3 1.2L21 21v-8.4h-9.7zM11.3 4.3V11.5H21V3z"/></svg>
+      Download voor Windows</a>
+    <p class="meta"><a href="https://github.com/JarneLeys/pc-display-app/releases">Alle versies</a> ·
+      <a href="https://github.com/JarneLeys/pc-display-app/releases/latest/download/PCDisplay.apk">Alleen de Android-app (APK)</a></p>
+  </div>
+  <footer>PC Display · gemaakt met ♥ in België</footer>
+</div>
+<script>
+  const imgs = [...document.querySelectorAll("#screen img")], tabs = [...document.querySelectorAll("#tabs button")];
+  let i = 0, timer;
+  const show = (n) => { i = n; imgs.forEach((im, j) => im.classList.toggle("on", j === n)); tabs.forEach((t, j) => t.classList.toggle("on", j === n)); };
+  tabs.forEach((t, n) => (t.onclick = () => { show(n); clearInterval(timer); }));
+  timer = setInterval(() => show((i + 1) % imgs.length), 3500);
+  fetch("https://api.github.com/repos/JarneLeys/pc-display-app/releases/latest").then((r) => r.json())
+    .then((r) => { if (r.tag_name) document.getElementById("ver").textContent = r.tag_name.replace(/^v/, ""); }).catch(() => {});
+</script>
+</body>
+</html>
