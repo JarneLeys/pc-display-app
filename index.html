@@ -9,11 +9,12 @@
 <meta property="og:description" content="Je oude Android-telefoon als bedieningspaneel voor je Windows-pc.">
 <meta property="og:image" content="img/rgb.webp">
 <link rel="icon" href="img/icon.png">
+<meta name="theme-color" content="#08080a">
 <style>
   :root { --bg:#08080a; --panel:#111216; --line:#1f2027; --text:#f2f2f5; --sub:#8f929b; --acc:#3ddc84; --acc2:#7c4dff; --blue:#4da3ff; }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; }
+  html { scroll-behavior:smooth; overflow-x:hidden; overflow-x:clip; -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; overflow-x:clip; -webkit-tap-highlight-color:transparent; }
   a { color:inherit; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 22px; }
   nav { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
@@ -47,7 +48,7 @@
   .tabs button.on { color:var(--text); border-color:#3ddc8488; background:#3ddc8414; }
 
   section { padding:80px 0 10px; }
-  h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-.02em; margin:0 0 10px; text-align:center; }
+  h2 { font-size:clamp(28px,4vw,40px); line-height:1.15; letter-spacing:-.02em; margin:0 0 10px; text-align:center; }
   .sub { color:var(--sub); text-align:center; max-width:640px; margin:0 auto 40px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px 20px 18px; }
@@ -68,7 +69,57 @@
 
   .final { text-align:center; padding:90px 0 40px; }
   footer { color:var(--sub); font-size:14px; text-align:center; padding:30px 0 50px; border-top:1px solid var(--line); margin-top:60px; }
-  @media (max-width:640px) { nav .links { display:none; } .device { padding:8px; border-radius:22px; } .device .screen { border-radius:14px; } }
+  nav .mob-dl { display:none; }
+  .device .screen { touch-action:pan-y; }
+  summary { list-style:none; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--acc); font-size:22px; font-weight:400; line-height:1; flex:none; transition:transform .2s; }
+  details[open] summary::after { transform:rotate(45deg); }
+  .phone-note { display:none; max-width:520px; margin:0 auto 22px; text-align:left; background:#3ddc8412; border:1px solid #3ddc8455; border-radius:16px; padding:14px 16px; font-size:15px; color:#cfd2d8; }
+  .phone-note b { color:var(--text); }
+  .phone-note .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .phone-note button, .phone-note a { font:inherit; font-size:14.5px; font-weight:700; border-radius:11px; padding:10px 14px; border:1px solid var(--line); background:#ffffff10; color:var(--text); text-decoration:none; cursor:pointer; }
+  .phone-note button.main { background:var(--acc); color:#04150b; border-color:transparent; }
+  .is-phone .phone-note { display:block; }
+  .is-phone .cta .btn.main { background:#ffffff10; color:var(--text); box-shadow:none; border:1px solid var(--line); }
+
+  @media (max-width:640px) {
+    body { font-size:16px; }
+    .wrap { padding:0 16px; }
+    nav { padding:14px 0; }
+    nav .links { display:none; }
+    nav .mob-dl { display:inline-block; font-size:14px; font-weight:700; text-decoration:none; padding:8px 14px; border-radius:10px; background:#ffffff10; border:1px solid var(--line); }
+    .glow { inset:-80px 0 auto; height:460px; }
+    .hero { padding:22px 0 10px; }
+    .pill { font-size:12.5px; padding:5px 12px; }
+    h1 { font-size:clamp(31px,9vw,40px); margin:14px auto 12px; }
+    .lead { margin-bottom:22px; }
+    .cta { flex-direction:column; align-items:stretch; gap:10px; }
+    .btn { justify-content:center; padding:15px 20px; }
+    .btn:hover { transform:none; }
+    .device { margin-top:30px; padding:7px; border-radius:20px; }
+    .device .screen { border-radius:14px; }
+    .tabs { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; margin:14px -16px 0; padding:2px 16px 6px; scrollbar-width:none; scroll-snap-type:x proximity; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tabs button { flex:none; padding:9px 15px; scroll-snap-align:center; }
+    section { padding:56px 0 0; }
+    .sub { margin-bottom:24px; }
+    .grid { grid-template-columns:1fr; gap:10px; }
+    .card { display:grid; grid-template-columns:38px 1fr; column-gap:12px; padding:15px 16px; border-radius:16px; }
+    .card .e { grid-row:span 2; font-size:24px; line-height:1.2; }
+    .card h3 { margin:0 0 2px; font-size:16.5px; }
+    .card p { font-size:14.5px; }
+    .steps { gap:10px; }
+    .step { display:grid; grid-template-columns:34px 1fr; column-gap:14px; padding:16px; border-radius:16px; }
+    .step::before { grid-row:span 2; margin:0; }
+    .step h3 { font-size:16.5px; }
+    .step p { font-size:14.5px; }
+    details { padding:14px 16px; }
+    summary { font-size:15.5px; }
+    .final { padding:64px 0 24px; }
+    .final .btn { display:flex; }
+    footer { margin-top:40px; padding:24px 0 calc(36px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -76,6 +127,7 @@
   <nav>
     <a class="logo" href="#"><i></i>PC Display</a>
     <div class="links"><a href="#functies">Functies</a><a href="#hoe">Hoe werkt het</a><a href="#faq">Vragen</a><a href="#download">Download</a></div>
+    <a class="mob-dl" href="#download">Download</a>
   </nav>
 
   <header class="hero">
@@ -84,6 +136,8 @@
     <h1>Je oude telefoon wordt het <span>bedieningspaneel</span> van je pc</h1>
     <p class="lead">Leg een oude Android-telefoon naast je toetsenbord en bedien alles zonder te alt-tabben:
       volume per app, Spotify, Discord, RGB-verlichting, prestaties en meer.</p>
+    <div class="phone-note" id="phoneNote">📱 <b>Je zit op je telefoon.</b> PC Display installeer je eerst op je <b>Windows-pc</b>. Stuur jezelf deze link en open hem daar.
+      <div class="row"><button class="main" id="shareBtn">Link naar mijn pc sturen</button><a id="apkBtn" href="https://github.com/JarneLeys/pc-display-app/releases/latest/download/PCDisplay.apk">Telefoon-app (APK)</a></div></div>
     <div class="cta" id="download">
       <a class="btn main" href="https://github.com/JarneLeys/pc-display-app/releases/latest/download/PCDisplay-Windows.zip">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.3 1.2L21 21v-8.4h-9.7zM11.3 4.3V11.5H21V3z"/></svg>
@@ -167,6 +221,27 @@
   const show = (n) => { i = n; imgs.forEach((im, j) => im.classList.toggle("on", j === n)); tabs.forEach((t, j) => t.classList.toggle("on", j === n)); };
   tabs.forEach((t, n) => (t.onclick = () => { show(n); clearInterval(timer); }));
   timer = setInterval(() => show((i + 1) % imgs.length), 3500);
+  // telefoon: swipen door screenshots + melding dat de download voor de pc is
+  const scr = document.getElementById("screen"); let sx = null;
+  scr.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
+  scr.addEventListener("touchend", (e) => {
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) < 40) return; clearInterval(timer);
+    show((i + (dx < 0 ? 1 : imgs.length - 1)) % imgs.length);
+    tabs[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  });
+  const ua = navigator.userAgent, isPhone = /Android|iPhone|iPod/i.test(ua) || (/Mobi/i.test(ua) && matchMedia("(pointer:coarse)").matches);
+  if (isPhone) {
+    document.documentElement.classList.add("is-phone");
+    if (!/Android/i.test(ua)) document.getElementById("apkBtn").remove();
+    const btn = document.getElementById("shareBtn"), url = location.href.split("#")[0];
+    btn.onclick = async () => {
+      try {
+        if (navigator.share) return await navigator.share({ title: "PC Display", text: "PC Display downloaden op mijn pc:", url });
+        await navigator.clipboard.writeText(url); btn.textContent = "Link gekopieerd ✓";
+      } catch (e) { if (e && e.name !== "AbortError") prompt("Kopieer deze link:", url); }
+    };
+  }
   fetch("https://api.github.com/repos/JarneLeys/pc-display-app/releases/latest").then((r) => r.json())
     .then((r) => { if (r.tag_name) document.getElementById("ver").textContent = r.tag_name.replace(/^v/, ""); }).catch(() => {});
 </script>
